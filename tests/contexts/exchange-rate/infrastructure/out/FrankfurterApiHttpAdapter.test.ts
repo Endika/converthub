@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isOk } from '../../../../../src/shared-kernel/domain/Result';
+import { isErr, isOk } from '../../../../../src/shared-kernel/domain/Result';
 import { FrankfurterApiHttpAdapter } from '../../../../../src/contexts/exchange-rate/infrastructure/out/FrankfurterApiHttpAdapter';
 import { buildResponse } from '../../../../helpers/httpResponse';
 
@@ -27,6 +27,6 @@ describe('FrankfurterApiHttpAdapter', () => {
     const result = await new FrankfurterApiHttpAdapter(fetchFn).fetchLatest(
       'USD',
     );
-    expect(isOk(result)).toBe(false);
+    expect(isErr(result) && result.error.reason).toBe('Invalid response shape');
   });
 });

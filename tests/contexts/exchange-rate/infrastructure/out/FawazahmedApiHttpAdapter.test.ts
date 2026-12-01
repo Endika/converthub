@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isOk } from '../../../../../src/shared-kernel/domain/Result';
+import { isErr, isOk } from '../../../../../src/shared-kernel/domain/Result';
 import { FawazahmedApiHttpAdapter } from '../../../../../src/contexts/exchange-rate/infrastructure/out/FawazahmedApiHttpAdapter';
 import { buildResponse } from '../../../../helpers/httpResponse';
 
@@ -21,11 +21,21 @@ describe('FawazahmedApiHttpAdapter', () => {
     expect(isOk(result) && result.value).toEqual({ EUR: 0.92, ALL: 82.09 });
   });
 
-  it('rejects a payload without the lowercase base key', async () => {
-    const fetchFn = vi.fn(async () => buildResponse({ eur: { usd: 1 } }));
-    const result = await new FawazahmedApiHttpAdapter(fetchFn).fetchLatest(
-      'USD',
-    );
-    expect(isOk(result)).toBe(false);
+  it('rejects a body without an object under the lowercase base key', async () => {
+    for (const body of [
+      null,
+      'x',
+      { eur: { usd: 1 } },
+      { usd: null },
+      { usd: 'x' },
+    ]) {
+      const fetchFn = vi.fn(async () => buildResponse(body));
+      const result = await new FawazahmedApiHttpAdapter(fetchFn).fetchLatest(
+        'USD',
+      );
+      expect(isErr(result) && result.error.reason).toBe(
+        'Invalid response shape',
+      );
+    }
   });
 });

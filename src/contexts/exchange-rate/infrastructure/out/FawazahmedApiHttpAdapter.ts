@@ -1,16 +1,13 @@
 import type { ExchangeRateApiPort } from '../../domain/ports/out/ExchangeRateApiPort';
-import { asObject, fetchRates, isFiniteNumber, type Rates } from './ratesHttp';
+import { isRecord } from '../../../../shared-infrastructure/storage/isRecord';
+import { fetchRates, isFiniteNumber, type Rates } from './ratesHttp';
 
 const DEFAULT_ENDPOINT =
   'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies';
 
 const parseRates = (raw: unknown, baseCurrency: string): Rates | null => {
-  const candidate = asObject(
-    (asObject(raw) as Record<string, unknown> | null)?.[
-      baseCurrency.toLowerCase()
-    ],
-  );
-  if (candidate === null) return null;
+  const candidate = isRecord(raw) ? raw[baseCurrency.toLowerCase()] : undefined;
+  if (!isRecord(candidate)) return null;
   const result: Rates = {};
   for (const [code, value] of Object.entries(candidate)) {
     if (isFiniteNumber(value)) result[code.toUpperCase()] = value;

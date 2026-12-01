@@ -73,6 +73,11 @@ describe('LocalStorageFavoritesRepository', () => {
     }
   });
 
+  it('keeps valid entries next to null and primitive ones', () => {
+    storage.setItem(KEY, JSON.stringify([null, 5, 'x', stored, [], true]));
+    expect(repo.loadAll()).toHaveLength(1);
+  });
+
   it('never calls setItem while loading', () => {
     storage.setItem(KEY, JSON.stringify([{ id: '1' }]));
     let writes = 0;
