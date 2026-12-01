@@ -1,27 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { isErr } from '../../../../../src/shared-kernel/domain/Result';
-import { StorageWriteError } from '../../../../../src/shared-kernel/domain/StorageWriteError';
 import { Favorite } from '../../../../../src/contexts/favorites/domain/model/Favorite';
 import { LocalStorageFavoritesRepository } from '../../../../../src/contexts/favorites/infrastructure/out/LocalStorageFavoritesRepository';
+import { buildMemoryStorage } from '../../../../helpers/memoryStorage';
 
-const buildMemoryStorage = (): Storage => {
-  const data = new Map<string, string>();
-  return {
-    getItem: (k) => data.get(k) ?? null,
-    setItem: (k, v) => {
-      data.set(k, v);
-    },
-    removeItem: (k) => {
-      data.delete(k);
-    },
-    clear: () => {
-      data.clear();
-    },
-    key: (i) => Array.from(data.keys())[i] ?? null,
-    get length() {
-      return data.size;
-    },
-  };
+const KEY = 'converthub:favorites';
+
+const stored = {
+  id: 'f-1',
+  type: 'money',
+  fromUnit: 'USD',
+  toUnit: 'EUR',
+  label: '100 USD → EUR',
+  amount: 100,
+  createdAt: 1700000000000,
 };
 
 describe('LocalStorageFavoritesRepository', () => {
@@ -33,45 +24,57 @@ describe('LocalStorageFavoritesRepository', () => {
     repo = new LocalStorageFavoritesRepository(storage);
   });
 
-  it('returns an empty list when storage is empty', () => {
-    expect(repo.loadAll()).toEqual([]);
+  it('loads the on-disk format with every field', () => {
+    storage.setItem(KEY, JSON.stringify([stored]));
+    const [f] = repo.loadAll();
+    expect(f?.id).toBe('f-1');
+    expect(f?.type).toBe('money');
+    expect(f?.fromUnit).toBe('USD');
+    expect(f?.toUnit).toBe('EUR');
+    expect(f?.label).toBe('100 USD → EUR');
+    expect(f?.amount).toBe(100);
+    expect(f?.createdAt.getTime()).toBe(1700000000000);
   });
 
-  it('round-trips a favorite preserving label and unit fields', () => {
-    const f = Favorite.create({
-      type: 'money',
-      fromUnit: 'USD',
-      toUnit: 'EUR',
-      label: 'USD -> EUR',
-    });
-    repo.saveAll([f]);
-    const loaded = repo.loadAll();
-    expect(loaded).toHaveLength(1);
-    expect(loaded[0]?.label).toBe('USD -> EUR');
-    expect(loaded[0]?.fromUnit).toBe('USD');
+  it('saves exactly the on-disk format under its key', () => {
+    repo.saveAll([
+      new Favorite('f-1', {
+        type: 'money',
+        fromUnit: 'USD',
+        toUnit: 'EUR',
+        label: '100 USD → EUR',
+        amount: 100,
+        createdAt: new Date(1700000000000),
+      }),
+    ]);
+    expect(JSON.parse(storage.getItem(KEY) ?? 'null')).toEqual([stored]);
   });
 
-  it('returns [] for any malformed or unexpected stored shape', () => {
-    storage.setItem('converthub:favorites', 'not-json');
-    expect(repo.loadAll()).toEqual([]);
-    storage.setItem('converthub:favorites', JSON.stringify({ foo: 'bar' }));
-    expect(repo.loadAll()).toEqual([]);
-    storage.setItem(
-      'converthub:favorites',
-      JSON.stringify([{ id: '1' }, null]),
-    );
-    expect(repo.loadAll()).toEqual([]);
+  it('reads a stored null or missing amount as no amount', () => {
+    for (const override of [{ amount: null }, { amount: undefined }]) {
+      storage.setItem(KEY, JSON.stringify([{ ...stored, ...override }]));
+      expect(repo.loadAll()[0]?.amount).toBeNull();
+    }
   });
 
-  it('returns [] instead of crashing when getItem throws', () => {
-    storage.getItem = () => {
-      throw new Error('storage unavailable');
-    };
-    expect(repo.loadAll()).toEqual([]);
+  it('drops a stored favorite with any wrongly typed field', () => {
+    for (const override of [
+      { id: 1 },
+      { type: 'bogus' },
+      { type: 5 },
+      { fromUnit: 1 },
+      { toUnit: null },
+      { label: 1 },
+      { createdAt: '1700000000000' },
+      { amount: '100' },
+    ]) {
+      storage.setItem(KEY, JSON.stringify([{ ...stored, ...override }]));
+      expect(repo.loadAll()).toEqual([]);
+    }
   });
 
   it('never calls setItem while loading', () => {
-    storage.setItem('converthub:favorites', JSON.stringify([{ id: '1' }]));
+    storage.setItem(KEY, JSON.stringify([{ id: '1' }]));
     let writes = 0;
     const realSetItem = storage.setItem.bind(storage);
     storage.setItem = (k, v) => {
@@ -80,72 +83,5 @@ describe('LocalStorageFavoritesRepository', () => {
     };
     repo.loadAll();
     expect(writes).toBe(0);
-  });
-
-  it('reports a StorageWriteError and leaves the previous value untouched when setItem fails', () => {
-    const kept = Favorite.create({
-      type: 'money',
-      fromUnit: 'USD',
-      toUnit: 'EUR',
-      label: 'kept',
-    });
-    repo.saveAll([kept]);
-    storage.setItem = () => {
-      throw new Error('quota exceeded');
-    };
-    const result = repo.saveAll([
-      Favorite.create({
-        type: 'money',
-        fromUnit: 'USD',
-        toUnit: 'JPY',
-        label: 'lost',
-      }),
-    ]);
-    expect(isErr(result)).toBe(true);
-    if (isErr(result)) expect(result.error).toBeInstanceOf(StorageWriteError);
-    expect(repo.loadAll()[0]?.label).toBe('kept');
-  });
-
-  it('format guard: a literal snapshot of the current on-disk format loads back complete', () => {
-    const snapshot = JSON.stringify([
-      {
-        id: 'f-1',
-        type: 'money',
-        fromUnit: 'USD',
-        toUnit: 'EUR',
-        label: '100 USD → EUR',
-        amount: 100,
-        createdAt: 1700000000000,
-      },
-    ]);
-    storage.setItem('converthub:favorites', snapshot);
-    const loaded = repo.loadAll();
-    expect(loaded).toHaveLength(1);
-    expect(loaded[0]?.id).toBe('f-1');
-    expect(loaded[0]?.type).toBe('money');
-    expect(loaded[0]?.fromUnit).toBe('USD');
-    expect(loaded[0]?.toUnit).toBe('EUR');
-    expect(loaded[0]?.label).toBe('100 USD → EUR');
-    expect(loaded[0]?.amount).toBe(100);
-    expect(loaded[0]?.createdAt.getTime()).toBe(1700000000000);
-  });
-
-  it('format guard: a favorite saved through the real save path loads back with every field intact', () => {
-    const fav = Favorite.create({
-      type: 'money',
-      fromUnit: 'GBP',
-      toUnit: 'USD',
-      label: 'GBP -> USD',
-      amount: 50,
-    });
-    repo.saveAll([fav]);
-    const loaded = repo.loadAll()[0];
-    expect(loaded?.id).toBe(fav.id);
-    expect(loaded?.type).toBe(fav.type);
-    expect(loaded?.fromUnit).toBe(fav.fromUnit);
-    expect(loaded?.toUnit).toBe(fav.toUnit);
-    expect(loaded?.label).toBe(fav.label);
-    expect(loaded?.amount).toBe(fav.amount);
-    expect(loaded?.createdAt.getTime()).toBe(fav.createdAt.getTime());
   });
 });

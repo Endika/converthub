@@ -1,25 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ExchangeRateSnapshot } from '../../../../../src/contexts/exchange-rate/domain/model/ExchangeRateSnapshot';
 import { LocalStorageExchangeRateRepository } from '../../../../../src/contexts/exchange-rate/infrastructure/out/LocalStorageExchangeRateRepository';
+import { buildMemoryStorage } from '../../../../helpers/memoryStorage';
 
-const buildMemoryStorage = (): Storage => {
-  const data = new Map<string, string>();
-  return {
-    getItem: (k) => data.get(k) ?? null,
-    setItem: (k, v) => {
-      data.set(k, v);
-    },
-    removeItem: (k) => {
-      data.delete(k);
-    },
-    clear: () => {
-      data.clear();
-    },
-    key: (i) => Array.from(data.keys())[i] ?? null,
-    get length() {
-      return data.size;
-    },
-  };
+const KEY = 'converthub:rates';
+
+const stored = {
+  base: 'USD',
+  rates: { EUR: 0.92, GBP: 0.79 },
+  fetchedAt: 1700000000000,
 };
 
 describe('LocalStorageExchangeRateRepository', () => {
@@ -35,23 +24,40 @@ describe('LocalStorageExchangeRateRepository', () => {
     expect(repo.load()).toBeNull();
   });
 
-  it('round-trips a snapshot preserving base, rates and fetchedAt', () => {
-    const fetched = new Date('2026-05-20T10:00:00Z');
-    repo.save(
-      new ExchangeRateSnapshot('USD', { EUR: 0.92, GBP: 0.79 }, fetched),
-    );
+  it('loads the on-disk format with every field', () => {
+    storage.setItem(KEY, JSON.stringify(stored));
     const loaded = repo.load();
     expect(loaded?.baseCurrency).toBe('USD');
     expect(loaded?.rates).toEqual({ EUR: 0.92, GBP: 0.79 });
-    expect(loaded?.fetchedAt.getTime()).toBe(fetched.getTime());
+    expect(loaded?.fetchedAt.getTime()).toBe(1700000000000);
   });
 
-  it('returns null for any malformed or unexpected stored shape', () => {
-    storage.setItem('converthub:rates', 'not-json');
-    expect(repo.load()).toBeNull();
-    storage.setItem('converthub:rates', JSON.stringify({ foo: 'bar' }));
-    expect(repo.load()).toBeNull();
-    storage.setItem('converthub:rates', 'null');
-    expect(repo.load()).toBeNull();
+  it('saves exactly the on-disk format under its key', () => {
+    repo.save(
+      new ExchangeRateSnapshot(
+        'USD',
+        { EUR: 0.92, GBP: 0.79 },
+        new Date(1700000000000),
+      ),
+    );
+    expect(JSON.parse(storage.getItem(KEY) ?? 'null')).toEqual(stored);
+  });
+
+  it('returns null for stored values that are not a valid snapshot', () => {
+    for (const raw of [
+      'not-json',
+      'null',
+      '5',
+      '{}',
+      JSON.stringify({ ...stored, base: 1 }),
+      JSON.stringify({ ...stored, fetchedAt: '1700000000000' }),
+      JSON.stringify({ ...stored, rates: 'x' }),
+      JSON.stringify({ ...stored, rates: null }),
+      JSON.stringify({ base: 'USD', rates: {} }),
+      JSON.stringify({ rates: {}, fetchedAt: 1 }),
+    ]) {
+      storage.setItem(KEY, raw);
+      expect(repo.load()).toBeNull();
+    }
   });
 });

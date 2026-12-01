@@ -64,7 +64,7 @@ describe('NotesService', () => {
   });
 
   it('returns NoteNotFoundError when updating a missing note', () => {
-    const service = new NotesService(buildRepo());
+    const service = new NotesService(buildRepo([note('a', 'A')]));
     const r = service.update('missing', 'x');
     expect(isErr(r)).toBe(true);
     if (isErr(r)) expect(r.error).toBeInstanceOf(NoteNotFoundError);

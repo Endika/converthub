@@ -42,12 +42,14 @@ describe('MoneyConversionService', () => {
     }
   });
 
-  it('is identity when source and target currency match', () => {
-    const service = new MoneyConversionService(provider);
+  it('is identity, without looking up any rate, when source and target currency match', () => {
+    const service = new MoneyConversionService({
+      getRate: (c) => err(new RateNotAvailableError(c.value)),
+    });
     const money = Money.fromTrusted(50, USD);
     const result = service.convert(money, USD);
     expect(isOk(result)).toBe(true);
-    if (isOk(result)) expect(result.value.equals(money)).toBe(true);
+    if (isOk(result)) expect(result.value).toBe(money);
   });
 
   it('is bidirectional (USD->EUR->USD round trip)', () => {
@@ -69,14 +71,13 @@ describe('MoneyConversionService', () => {
   });
 
   it('returns RateNotAvailableError when source rate is missing', () => {
-    const empty: ExchangeRateProviderPort = {
-      getRate: (c) => err(new RateNotAvailableError(c.value)),
+    const noUsd: ExchangeRateProviderPort = {
+      getRate: (c) =>
+        c.value === 'USD' ? err(new RateNotAvailableError('USD')) : ok(1),
     };
-    const service = new MoneyConversionService(empty);
+    const service = new MoneyConversionService(noUsd);
     const result = service.convert(Money.fromTrusted(10, USD), EUR);
-    expect(isErr(result)).toBe(true);
-    if (isErr(result))
-      expect(result.error).toBeInstanceOf(RateNotAvailableError);
+    expect(isErr(result) && result.error).toBeInstanceOf(RateNotAvailableError);
   });
 
   it('returns RateNotAvailableError when target rate is missing', () => {

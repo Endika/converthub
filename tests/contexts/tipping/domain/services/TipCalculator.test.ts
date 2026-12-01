@@ -55,6 +55,12 @@ describe('TipCalculator.calculate', () => {
     expect(result.value.effectiveTipPercent).toBeCloseTo((3.7 / 33.3) * 100);
   });
 
+  it('keeps fractional amounts when round-up is off', () => {
+    const result = calc.calculate(baseInput({ bill: 33.3, tipPercent: 10 }));
+    expect(isOk(result) && result.value.total).toBeCloseTo(36.63);
+    expect(isOk(result) && result.value.tipAmount).toBeCloseTo(3.33);
+  });
+
   it('round-up on an integer total leaves it unchanged', () => {
     const result = calc.calculate(
       baseInput({ bill: 40, tipPercent: 10, roundUp: true }),

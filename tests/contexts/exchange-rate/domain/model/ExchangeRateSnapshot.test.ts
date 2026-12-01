@@ -26,9 +26,9 @@ describe('ExchangeRateSnapshot', () => {
     expect(s.isStale(now, 24 * 60 * 60 * 1000)).toBe(true);
   });
 
-  it('reports fresh when within maxAge', () => {
+  it('reports fresh up to and including exactly maxAge', () => {
     const fetched = new Date('2026-01-01T00:00:00Z');
-    const now = new Date('2026-01-01T23:00:00Z');
+    const now = new Date('2026-01-02T00:00:00Z');
     const s = new ExchangeRateSnapshot('USD', {}, fetched);
     expect(s.isStale(now, 24 * 60 * 60 * 1000)).toBe(false);
   });
