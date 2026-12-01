@@ -2,15 +2,13 @@ import { err, ok, type Result } from '../../../../shared-kernel/domain/Result';
 import { ValueObject } from '../../../../shared-kernel/domain/ValueObject';
 import { InvalidAmountError } from '../errors/InvalidAmountError';
 import { InvalidUnitError } from '../errors/InvalidUnitError';
+import { isValidAmount } from './isValidAmount';
 import { isWeightUnit, type WeightUnit } from './catalogs/weight';
 
 interface WeightProps {
   value: number;
   unit: WeightUnit;
 }
-
-const isValidValue = (value: number): boolean =>
-  Number.isFinite(value) && value >= 0;
 
 export type WeightError = InvalidAmountError | InvalidUnitError;
 
@@ -20,7 +18,7 @@ export class Weight extends ValueObject<WeightProps> {
   }
 
   static from(value: number, unit: string): Result<Weight, WeightError> {
-    if (!isValidValue(value)) return err(new InvalidAmountError(value));
+    if (!isValidAmount(value)) return err(new InvalidAmountError(value));
     if (!isWeightUnit(unit)) return err(new InvalidUnitError('weight', unit));
     return ok(new Weight(value, unit));
   }

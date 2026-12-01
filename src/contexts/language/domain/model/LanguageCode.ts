@@ -10,7 +10,7 @@ interface LanguageCodeProps {
   code: SupportedLanguage;
 }
 
-const isSupported = (raw: string): raw is SupportedLanguage =>
+export const isSupportedLanguage = (raw: string): raw is SupportedLanguage =>
   (SUPPORTED_LANGUAGES as readonly string[]).includes(raw);
 
 export class LanguageCode extends ValueObject<LanguageCodeProps> {
@@ -20,7 +20,7 @@ export class LanguageCode extends ValueObject<LanguageCodeProps> {
 
   static from(raw: string): Result<LanguageCode, UnsupportedLanguageError> {
     const normalized = raw.toLowerCase();
-    if (!isSupported(normalized)) {
+    if (!isSupportedLanguage(normalized)) {
       return err(new UnsupportedLanguageError(raw));
     }
     return ok(new LanguageCode(normalized));

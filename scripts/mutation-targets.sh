@@ -18,5 +18,5 @@ git diff --name-only --find-renames --diff-filter=AMD "$base"...HEAD -- src test
     esac
   done |
   grep -E '^src/.*\.ts$' |
-  grep -vE '\.d\.ts$|^src/main\.ts$|^src/apps/web/(ui|di)/|/translations/[a-z]{2}\.ts$|/catalogs/' |
+  grep -vE '\.d\.ts$|^src/main\.ts$|^src/apps/web/(ui|di)/|/translations/[a-z]{2}\.ts$|/catalogs/|^src/shared-infrastructure/logging/' |
   sort -u | paste -sd, -

@@ -2,14 +2,12 @@ import { err, ok, type Result } from '../../../../shared-kernel/domain/Result';
 import { ValueObject } from '../../../../shared-kernel/domain/ValueObject';
 import { InvalidAmountError } from '../errors/InvalidAmountError';
 import type { CurrencyCode } from './CurrencyCode';
+import { isValidAmount } from './isValidAmount';
 
 interface MoneyProps {
   amount: number;
   currency: CurrencyCode;
 }
-
-const isValidAmount = (amount: number): boolean =>
-  Number.isFinite(amount) && amount >= 0;
 
 export class Money extends ValueObject<MoneyProps> {
   private constructor(amount: number, currency: CurrencyCode) {
