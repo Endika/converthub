@@ -14,3 +14,7 @@ test-results
 
 # WSL metadata
 *:Zone.Identifier
+
+# Mutation testing scratch.
+.stryker-tmp/
+reports/
