@@ -53,4 +53,24 @@ describe('ExchangeRateService', () => {
     const service = new ExchangeRateService(makeRepo(snap));
     expect(service.needsUpdate(now)).toBe(false);
   });
+
+  it('keeps a snapshot fresh for one day by default', () => {
+    const fetched = new Date('2026-01-01T00:00:00Z');
+    const service = new ExchangeRateService(
+      makeRepo(new ExchangeRateSnapshot('USD', {}, fetched)),
+    );
+    expect(service.needsUpdate(new Date('2026-01-01T23:59:00Z'))).toBe(false);
+    expect(service.needsUpdate(new Date('2026-01-02T00:01:00Z'))).toBe(true);
+  });
+
+  it('reports when the stored snapshot was fetched, or null without one', () => {
+    const fetched = new Date('2026-01-01T00:00:00Z');
+    const withSnapshot = new ExchangeRateService(
+      makeRepo(new ExchangeRateSnapshot('USD', {}, fetched)),
+    );
+    expect(withSnapshot.getLastUpdatedAt()).toBe(fetched);
+    expect(
+      new ExchangeRateService(makeRepo(null)).getLastUpdatedAt(),
+    ).toBeNull();
+  });
 });

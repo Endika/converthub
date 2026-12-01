@@ -63,7 +63,9 @@ describe('PinningService', () => {
   });
 
   it('reports isPinned correctly', () => {
-    const service = new PinningService(buildRepo([new PinnedCurrency('EUR')]));
+    const service = new PinningService(
+      buildRepo([new PinnedCurrency('EUR'), new PinnedCurrency('GBP')]),
+    );
     expect(service.isPinned('EUR')).toBe(true);
     expect(service.isPinned('USD')).toBe(false);
   });

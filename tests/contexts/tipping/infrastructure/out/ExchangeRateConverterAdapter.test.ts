@@ -30,13 +30,11 @@ describe('ExchangeRateConverterAdapter', () => {
   it('converts using the rate ratio when both currencies are in the snapshot', () => {
     const snap = new ExchangeRateSnapshot(
       'USD',
-      { USD: 1, EUR: 0.91 },
+      { USD: 1, EUR: 0.9, GBP: 0.8 },
       new Date(),
     );
     const adapter = makeAdapter(snap);
-    const result = adapter.convert(44, 'EUR', 'USD');
-    expect(result).not.toBeNull();
-    expect(result as number).toBeCloseTo(44 / 0.91, 4);
+    expect(adapter.convert(90, 'EUR', 'GBP')).toBeCloseTo(80, 6);
   });
 
   it('returns null when the source currency is missing from the snapshot', () => {
