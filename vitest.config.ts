@@ -5,7 +5,8 @@ export default defineConfig({
   test: {
     globals: false,
     environment: 'happy-dom',
-    include: ['src/**/*.{test,spec}.ts'],
+    include: ['tests/**/*.{test,spec}.ts'],
+    exclude: ['tests/e2e/**', 'node_modules/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
@@ -13,7 +14,6 @@ export default defineConfig({
       exclude: [
         '**/*.config.*',
         '**/*.d.ts',
-        '**/__tests__/**',
         'src/**/ports/**',
         'src/main.ts',
         'src/apps/web/main.ts',
