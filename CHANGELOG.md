@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.5](https://github.com/Endika/converthub/compare/v1.11.4...v1.11.5) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** bump glob override to 14 and cross-spawn to 7.1 ([784180a](https://github.com/Endika/converthub/commit/784180ad19aefa2f7f7818af7b04289ea7e132df))
+
 ## [1.11.4](https://github.com/Endika/converthub/compare/v1.11.3...v1.11.4) (2026-11-23)
 
 
