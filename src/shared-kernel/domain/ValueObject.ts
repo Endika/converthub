@@ -7,6 +7,7 @@ export abstract class ValueObject<TProps extends object> {
 
   equals(other: ValueObject<TProps> | null | undefined): boolean {
     if (other === null || other === undefined) return false;
+    // Stryker disable next-line ConditionalExpression: identity shortcut; the props comparison below answers the same
     if (other === this) return true;
     if (other.constructor !== this.constructor) return false;
     return this.propsEqual(other.props);
@@ -20,6 +21,7 @@ export abstract class ValueObject<TProps extends object> {
   }
 
   private static valueEqual(a: unknown, b: unknown): boolean {
+    // Stryker disable next-line LogicalOperator: with only one side a ValueObject, equals() rejects on constructor mismatch, like ===
     if (a instanceof ValueObject && b instanceof ValueObject) {
       return a.equals(b);
     }

@@ -1,4 +1,5 @@
 import type { ConvertMoneyUseCase } from '../../../../contexts/conversion/application/ConvertMoneyUseCase';
+import { InvalidCurrencyError } from '../../../../contexts/conversion/domain/errors/InvalidCurrencyError';
 import { RateNotAvailableError } from '../../../../contexts/conversion/domain/errors/RateNotAvailableError';
 import { SUPPORTED_CURRENCIES } from '../../../../contexts/conversion/domain/model/catalogs/currencies';
 import type { UpdateExchangeRatesUseCase } from '../../../../contexts/exchange-rate/application/UpdateExchangeRatesUseCase';
@@ -325,8 +326,9 @@ export class MoneyConverter {
     if (error instanceof RateNotAvailableError) {
       return t('error_rate_not_available');
     }
-    if (error.name === 'InvalidCurrencyError')
+    if (error instanceof InvalidCurrencyError) {
       return t('error_invalid_currency');
+    }
     return t('error_invalid_amount');
   }
 

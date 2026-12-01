@@ -25,6 +25,7 @@ export class LocalStorageExchangeRateRepository implements ExchangeRateRepositor
 
   load(): ExchangeRateSnapshot | null {
     const raw = this.storage.getItem(STORAGE_KEY);
+    // Stryker disable next-line ConditionalExpression: JSON.parse(null) yields null, rejected by isValidShape anyway
     if (raw === null) return null;
     try {
       const parsed: unknown = JSON.parse(raw);

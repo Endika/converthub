@@ -4,8 +4,10 @@ import {
   type FavoriteType,
 } from '../../domain/model/Favorite';
 import type { FavoritesRepositoryPort } from '../../domain/ports/out/FavoritesRepositoryPort';
-import { err, ok, type Result } from '../../../../shared-kernel/domain/Result';
-import { StorageWriteError } from '../../../../shared-kernel/domain/StorageWriteError';
+import {
+  JsonListStore,
+  type JsonListCodec,
+} from '../../../../shared-infrastructure/storage/JsonListStore';
 
 const STORAGE_KEY = 'converthub:favorites';
 
@@ -59,30 +61,17 @@ const toPersisted = (f: Favorite): PersistedFavorite => ({
   createdAt: f.createdAt.getTime(),
 });
 
-export class LocalStorageFavoritesRepository implements FavoritesRepositoryPort {
-  constructor(private readonly storage: Storage = localStorage) {}
+const codec: JsonListCodec<Favorite, PersistedFavorite> = {
+  isPersisted: isPersistedFavorite,
+  toEntity,
+  toPersisted,
+};
 
-  loadAll(): Favorite[] {
-    try {
-      const raw = this.storage.getItem(STORAGE_KEY);
-      if (raw === null) return [];
-      const parsed: unknown = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.filter(isPersistedFavorite).map(toEntity);
-    } catch {
-      return [];
-    }
-  }
-
-  saveAll(favorites: readonly Favorite[]): Result<void, StorageWriteError> {
-    try {
-      this.storage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(favorites.map(toPersisted)),
-      );
-      return ok(undefined);
-    } catch {
-      return err(new StorageWriteError());
-    }
+export class LocalStorageFavoritesRepository
+  extends JsonListStore<Favorite, PersistedFavorite>
+  implements FavoritesRepositoryPort
+{
+  constructor(storage: Storage = localStorage) {
+    super(storage, STORAGE_KEY, codec);
   }
 }

@@ -4,8 +4,10 @@ import {
   type ConversionType,
 } from '../../domain/model/ConversionEntry';
 import type { HistoryRepositoryPort } from '../../domain/ports/out/HistoryRepositoryPort';
-import { err, ok, type Result } from '../../../../shared-kernel/domain/Result';
-import { StorageWriteError } from '../../../../shared-kernel/domain/StorageWriteError';
+import {
+  JsonListStore,
+  type JsonListCodec,
+} from '../../../../shared-infrastructure/storage/JsonListStore';
 
 const STORAGE_KEY = 'converthub:history';
 
@@ -57,32 +59,17 @@ const toPersisted = (e: ConversionEntry): PersistedEntry => ({
   timestamp: e.timestamp.getTime(),
 });
 
-export class LocalStorageHistoryRepository implements HistoryRepositoryPort {
-  constructor(private readonly storage: Storage = localStorage) {}
+const codec: JsonListCodec<ConversionEntry, PersistedEntry> = {
+  isPersisted: isPersistedEntry,
+  toEntity,
+  toPersisted,
+};
 
-  loadAll(): ConversionEntry[] {
-    try {
-      const raw = this.storage.getItem(STORAGE_KEY);
-      if (raw === null) return [];
-      const parsed: unknown = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.filter(isPersistedEntry).map(toEntity);
-    } catch {
-      return [];
-    }
-  }
-
-  saveAll(
-    entries: readonly ConversionEntry[],
-  ): Result<void, StorageWriteError> {
-    try {
-      this.storage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(entries.map(toPersisted)),
-      );
-      return ok(undefined);
-    } catch {
-      return err(new StorageWriteError());
-    }
+export class LocalStorageHistoryRepository
+  extends JsonListStore<ConversionEntry, PersistedEntry>
+  implements HistoryRepositoryPort
+{
+  constructor(storage: Storage = localStorage) {
+    super(storage, STORAGE_KEY, codec);
   }
 }
