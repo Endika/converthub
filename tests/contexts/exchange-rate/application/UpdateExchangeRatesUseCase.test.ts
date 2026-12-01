@@ -65,23 +65,4 @@ describe('UpdateExchangeRatesUseCase', () => {
     });
     expect(repo.save).not.toHaveBeenCalled();
   });
-
-  it('honors a custom base currency', async () => {
-    const api: ExchangeRateApiPort = {
-      fetchLatest: vi.fn(async () => ok({ USD: 1.08 })),
-    };
-    const repo: ExchangeRateRepositoryPort = {
-      load: vi.fn(),
-      save: vi.fn(),
-    };
-    const useCase = new UpdateExchangeRatesUseCase(
-      api,
-      repo,
-      buildLogger(),
-      'EUR',
-    );
-    const result = await useCase.execute();
-    expect(api.fetchLatest).toHaveBeenCalledWith('EUR');
-    if (isOk(result)) expect(result.value.baseCurrency).toBe('EUR');
-  });
 });

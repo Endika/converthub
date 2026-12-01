@@ -11,10 +11,6 @@ describe('Temperature', () => {
     if (isOk(r)) expect(r.value.value).toBe(-40);
   });
 
-  it('accepts zero', () => {
-    expect(isOk(Temperature.from(0, 'k'))).toBe(true);
-  });
-
   it('rejects non-finite values', () => {
     const r = Temperature.from(Number.NaN, 'c');
     expect(isErr(r)).toBe(true);

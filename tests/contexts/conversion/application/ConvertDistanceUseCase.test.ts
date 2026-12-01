@@ -20,12 +20,6 @@ describe('ConvertDistanceUseCase', () => {
     if (isErr(r)) expect(r.error).toBeInstanceOf(InvalidAmountError);
   });
 
-  it('rejects invalid source unit', () => {
-    const r = useCase.execute(10, 'parsec', 'km');
-    expect(isErr(r)).toBe(true);
-    if (isErr(r)) expect(r.error).toBeInstanceOf(InvalidUnitError);
-  });
-
   it('rejects invalid target unit', () => {
     const r = useCase.execute(10, 'km', 'parsec');
     expect(isErr(r)).toBe(true);

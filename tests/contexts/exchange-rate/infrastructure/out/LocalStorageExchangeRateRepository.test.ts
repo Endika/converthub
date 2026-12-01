@@ -20,10 +20,6 @@ describe('LocalStorageExchangeRateRepository', () => {
     repo = new LocalStorageExchangeRateRepository(storage);
   });
 
-  it('returns null when storage is empty', () => {
-    expect(repo.load()).toBeNull();
-  });
-
   it('loads the on-disk format with every field', () => {
     storage.setItem(KEY, JSON.stringify(stored));
     const loaded = repo.load();

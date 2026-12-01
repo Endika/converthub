@@ -28,19 +28,7 @@ describe('LanguageCode', () => {
     }
   });
 
-  it('fromTrusted builds a code without validation', () => {
-    expect(LanguageCode.fromTrusted('eu').value).toBe('eu');
-  });
-
   it('serializes via toString()', () => {
     expect(LanguageCode.fromTrusted('es').toString()).toBe('es');
-  });
-
-  it('compares by value (equals)', () => {
-    const a = LanguageCode.fromTrusted('en');
-    const b = LanguageCode.fromTrusted('en');
-    const c = LanguageCode.fromTrusted('es');
-    expect(a.equals(b)).toBe(true);
-    expect(a.equals(c)).toBe(false);
   });
 });

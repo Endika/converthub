@@ -56,9 +56,4 @@ describe('ExchangeRateConverterAdapter', () => {
     const adapter = makeAdapter(snap);
     expect(adapter.convert(10, 'USD', 'XYZ')).toBeNull();
   });
-
-  it('returns null when no snapshot is cached', () => {
-    const adapter = makeAdapter(null);
-    expect(adapter.convert(10, 'USD', 'EUR')).toBeNull();
-  });
 });

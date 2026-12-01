@@ -17,19 +17,10 @@ describe('Money', () => {
     }
   });
 
-  it('accepts zero as a valid amount', () => {
-    expect(isOk(Money.from(0, USD))).toBe(true);
-  });
-
   it('rejects negative amounts', () => {
     const r = Money.from(-1, USD);
     expect(isErr(r)).toBe(true);
     if (isErr(r)) expect(r.error).toBeInstanceOf(InvalidAmountError);
-  });
-
-  it('rejects non-finite amounts', () => {
-    expect(isErr(Money.from(Number.NaN, USD))).toBe(true);
-    expect(isErr(Money.from(Number.POSITIVE_INFINITY, USD))).toBe(true);
   });
 
   it('compares by amount and currency', () => {

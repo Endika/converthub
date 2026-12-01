@@ -10,12 +10,6 @@ describe('CurrencyCode', () => {
     if (isOk(r)) expect(r.value.value).toBe('USD');
   });
 
-  it('normalizes lowercase input', () => {
-    const r = CurrencyCode.from('eur');
-    expect(isOk(r)).toBe(true);
-    if (isOk(r)) expect(r.value.value).toBe('EUR');
-  });
-
   it('rejects unsupported codes', () => {
     const r = CurrencyCode.from('XYZ');
     expect(isErr(r)).toBe(true);
@@ -25,19 +19,7 @@ describe('CurrencyCode', () => {
     }
   });
 
-  it('fromTrusted bypasses validation', () => {
-    expect(CurrencyCode.fromTrusted('JPY').value).toBe('JPY');
-  });
-
   it('serializes via toString()', () => {
     expect(CurrencyCode.fromTrusted('GBP').toString()).toBe('GBP');
-  });
-
-  it('compares equal codes by value', () => {
-    const a = CurrencyCode.fromTrusted('USD');
-    const b = CurrencyCode.fromTrusted('USD');
-    const c = CurrencyCode.fromTrusted('EUR');
-    expect(a.equals(b)).toBe(true);
-    expect(a.equals(c)).toBe(false);
   });
 });

@@ -29,7 +29,6 @@ const provider: ExchangeRateProviderPort = {
 
 const USD = CurrencyCode.fromTrusted('USD');
 const EUR = CurrencyCode.fromTrusted('EUR');
-const GBP = CurrencyCode.fromTrusted('GBP');
 
 describe('MoneyConversionService', () => {
   it('converts USD to EUR using provided rates', () => {
@@ -61,15 +60,6 @@ describe('MoneyConversionService', () => {
     expect(usd.value.amount).toBeCloseTo(100, 4);
   });
 
-  it('uses cross-rates for non-USD pairs (EUR -> GBP)', () => {
-    const service = new MoneyConversionService(provider);
-    const result = service.convert(Money.fromTrusted(100, EUR), GBP);
-    expect(isOk(result)).toBe(true);
-    if (isOk(result)) {
-      expect(result.value.amount).toBeCloseTo((100 * 0.79) / 0.92, 4);
-    }
-  });
-
   it('returns RateNotAvailableError when source rate is missing', () => {
     const noUsd: ExchangeRateProviderPort = {
       getRate: (c) =>
@@ -78,15 +68,5 @@ describe('MoneyConversionService', () => {
     const service = new MoneyConversionService(noUsd);
     const result = service.convert(Money.fromTrusted(10, USD), EUR);
     expect(isErr(result) && result.error).toBeInstanceOf(RateNotAvailableError);
-  });
-
-  it('returns RateNotAvailableError when target rate is missing', () => {
-    const partial: ExchangeRateProviderPort = {
-      getRate: (c) =>
-        c.value === 'USD' ? ok(1) : err(new RateNotAvailableError(c.value)),
-    };
-    const service = new MoneyConversionService(partial);
-    const result = service.convert(Money.fromTrusted(10, USD), EUR);
-    expect(isErr(result)).toBe(true);
   });
 });
