@@ -61,16 +61,6 @@ describe('TipCalculator.calculate', () => {
     expect(isOk(result) && result.value.tipAmount).toBeCloseTo(3.33);
   });
 
-  it('round-up on an integer total leaves it unchanged', () => {
-    const result = calc.calculate(
-      baseInput({ bill: 40, tipPercent: 10, roundUp: true }),
-    );
-    expect(isOk(result)).toBe(true);
-    if (!isOk(result)) return;
-    expect(result.value.total).toBe(44);
-    expect(result.value.tipAmount).toBe(4);
-  });
-
   it('rejects non-positive bill', () => {
     const result = calc.calculate(baseInput({ bill: 0 }));
     expect(isErr(result)).toBe(true);

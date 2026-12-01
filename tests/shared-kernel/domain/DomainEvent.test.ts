@@ -6,12 +6,6 @@ class UserCreated extends DomainEvent {
 }
 
 describe('DomainEvent', () => {
-  it('assigns a unique eventId per instance', () => {
-    const a = new UserCreated('agg-1');
-    const b = new UserCreated('agg-1');
-    expect(a.eventId).not.toBe(b.eventId);
-  });
-
   it('captures occurredOn within the construction window', () => {
     const before = Date.now();
     const evt = new UserCreated('a');

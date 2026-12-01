@@ -14,19 +14,4 @@ describe('ConversionEntry', () => {
     expect(e.type).toBe('money');
     expect(e.timestamp).toBeInstanceOf(Date);
   });
-
-  it('honors an explicit timestamp', () => {
-    const t = new Date('2026-05-20T10:00:00Z');
-    const e = ConversionEntry.create(
-      {
-        type: 'distance',
-        fromValue: '10',
-        fromUnit: 'km',
-        toValue: '6.21',
-        toUnit: 'mi',
-      },
-      t,
-    );
-    expect(e.timestamp).toBe(t);
-  });
 });

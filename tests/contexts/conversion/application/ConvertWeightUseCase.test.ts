@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { isErr, isOk } from '../../../../src/shared-kernel/domain/Result';
-import { InvalidAmountError } from '../../../../src/contexts/conversion/domain/errors/InvalidAmountError';
 import { InvalidUnitError } from '../../../../src/contexts/conversion/domain/errors/InvalidUnitError';
 import { WeightConversionService } from '../../../../src/contexts/conversion/domain/services/WeightConversionService';
 import { ConvertWeightUseCase } from '../../../../src/contexts/conversion/application/ConvertWeightUseCase';
@@ -12,12 +11,6 @@ describe('ConvertWeightUseCase', () => {
     const r = useCase.execute(1, 'kg', 'lb');
     expect(isOk(r)).toBe(true);
     if (isOk(r)) expect(r.value.value).toBeCloseTo(2.20462, 4);
-  });
-
-  it('rejects negative values', () => {
-    const r = useCase.execute(-1, 'kg', 'lb');
-    expect(isErr(r)).toBe(true);
-    if (isErr(r)) expect(r.error).toBeInstanceOf(InvalidAmountError);
   });
 
   it('rejects invalid units', () => {

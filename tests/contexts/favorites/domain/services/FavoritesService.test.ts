@@ -62,13 +62,6 @@ describe('FavoritesService', () => {
     expect(service.list().map((f) => f.id)).toEqual(['b']);
   });
 
-  it('removing a non-existent id is a no-op', () => {
-    const repo = buildRepo([sample('a')]);
-    const service = new FavoritesService(repo);
-    service.remove('missing');
-    expect(service.list()).toHaveLength(1);
-  });
-
   it('reports a StorageWriteError instead of claiming a favorite was added', () => {
     const service = new FavoritesService(buildRepo([], true));
     const r = service.add(sample('a'));

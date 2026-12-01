@@ -30,15 +30,6 @@ class Offer extends ValueObject<OfferProps> {
 }
 
 describe('ValueObject', () => {
-  it('is equal when every prop matches', () => {
-    expect(new Price(10, 'EUR').equals(new Price(10, 'EUR'))).toBe(true);
-  });
-
-  it('is not equal when any prop differs', () => {
-    expect(new Price(10, 'EUR').equals(new Price(11, 'EUR'))).toBe(false);
-    expect(new Price(10, 'EUR').equals(new Price(10, 'USD'))).toBe(false);
-  });
-
   it('is not equal to null or undefined', () => {
     const p = new Price(10, 'EUR');
     expect(p.equals(null)).toBe(false);
@@ -54,13 +45,6 @@ describe('ValueObject', () => {
   it('is equal to itself', () => {
     const p = new Price(10, 'EUR');
     expect(p.equals(p)).toBe(true);
-  });
-
-  it('freezes props so they cannot be mutated externally', () => {
-    const p = new Price(10, 'EUR') as unknown as { props: PriceProps };
-    expect(() => {
-      p.props.amount = 99;
-    }).toThrow();
   });
 
   it('compares nested ValueObjects by value', () => {

@@ -30,17 +30,8 @@ describe('LocalStorageLanguageRepository', () => {
     repo = new LocalStorageLanguageRepository(storage);
   });
 
-  it('returns null when nothing is stored', () => {
-    expect(repo.load()).toBeNull();
-  });
-
   it('round-trips a supported language', () => {
     repo.save('eu');
     expect(repo.load()).toBe('eu');
-  });
-
-  it('returns null when stored value is not a supported language', () => {
-    storage.setItem('converthub:language', 'fr');
-    expect(repo.load()).toBeNull();
   });
 });

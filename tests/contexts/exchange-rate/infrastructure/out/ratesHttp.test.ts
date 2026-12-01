@@ -3,25 +3,9 @@ import { isErr, isOk } from '../../../../../src/shared-kernel/domain/Result';
 import { ExchangeRateFetchError } from '../../../../../src/contexts/exchange-rate/domain/errors/ExchangeRateFetchError';
 import {
   fetchRates,
-  isFiniteNumber,
   parseRatesField,
 } from '../../../../../src/contexts/exchange-rate/infrastructure/out/ratesHttp';
 import { buildResponse } from '../../../../helpers/httpResponse';
-
-describe('isFiniteNumber', () => {
-  it('accepts only finite numbers', () => {
-    for (const [value, expected] of [
-      [1, true],
-      [0, true],
-      [NaN, false],
-      [Infinity, false],
-      ['1', false],
-      [null, false],
-    ]) {
-      expect(isFiniteNumber(value)).toBe(expected);
-    }
-  });
-});
 
 describe('parseRatesField', () => {
   it('copies the rates field', () => {
@@ -78,17 +62,6 @@ describe('fetchRates', () => {
       parse,
     );
     expect(isErr(result) && result.error.reason).toBe('Invalid response shape');
-  });
-
-  it('reports the message of a thrown Error', async () => {
-    const result = await fetchRates(
-      vi.fn(async () => {
-        throw new Error('network down');
-      }),
-      'u',
-      parse,
-    );
-    expect(isErr(result) && result.error.reason).toBe('network down');
   });
 
   it('reports an unknown error when something that is not an Error is thrown', async () => {

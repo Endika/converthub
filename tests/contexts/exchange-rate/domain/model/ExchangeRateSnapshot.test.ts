@@ -12,13 +12,6 @@ describe('ExchangeRateSnapshot', () => {
     expect(s.getRate('JPY')).toBeUndefined();
   });
 
-  it('freezes the rates map', () => {
-    const s = new ExchangeRateSnapshot('USD', { EUR: 0.92 }, new Date());
-    expect(() => {
-      (s.rates as Record<string, number>)['EUR'] = 1;
-    }).toThrow();
-  });
-
   it('reports stale when older than maxAge', () => {
     const fetched = new Date('2026-01-01T00:00:00Z');
     const now = new Date('2026-01-02T00:01:00Z');

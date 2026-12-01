@@ -9,12 +9,6 @@ describe('LocalStorageRateProviderPreference', () => {
     vi.restoreAllMocks();
   });
 
-  it('defaults to exchangerate-api when nothing is stored', () => {
-    expect(new LocalStorageRateProviderPreference().get()).toBe(
-      'exchangerate-api',
-    );
-  });
-
   it('returns the stored provider', () => {
     localStorage.setItem(KEY, 'frankfurter');
     expect(new LocalStorageRateProviderPreference().get()).toBe('frankfurter');

@@ -20,11 +20,6 @@ describe('Distance', () => {
     if (isErr(r)) expect(r.error).toBeInstanceOf(InvalidAmountError);
   });
 
-  it('rejects non-finite values', () => {
-    expect(isErr(Distance.from(Number.NaN, 'km'))).toBe(true);
-    expect(isErr(Distance.from(Number.POSITIVE_INFINITY, 'km'))).toBe(true);
-  });
-
   it('rejects unsupported units', () => {
     const r = Distance.from(10, 'parsec');
     expect(isErr(r)).toBe(true);

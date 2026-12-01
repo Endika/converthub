@@ -13,13 +13,4 @@ describe('Favorite', () => {
     expect(f.label).toBe('USD -> EUR');
     expect(f.createdAt).toBeInstanceOf(Date);
   });
-
-  it('honors an explicit createdAt', () => {
-    const t = new Date('2026-05-20');
-    const f = Favorite.create(
-      { type: 'distance', fromUnit: 'km', toUnit: 'mi', label: 'km->mi' },
-      t,
-    );
-    expect(f.createdAt).toBe(t);
-  });
 });

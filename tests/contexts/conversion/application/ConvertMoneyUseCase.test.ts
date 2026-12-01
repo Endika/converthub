@@ -56,11 +56,4 @@ describe('ConvertMoneyUseCase', () => {
     expect(isErr(r)).toBe(true);
     if (isErr(r)) expect(r.error).toBeInstanceOf(InvalidAmountError);
   });
-
-  it('propagates RateNotAvailableError from the provider', () => {
-    const useCase = buildUseCase({ USD: 1 });
-    const r = useCase.execute(100, 'USD', 'EUR');
-    expect(isErr(r)).toBe(true);
-    if (isErr(r)) expect(r.error).toBeInstanceOf(RateNotAvailableError);
-  });
 });

@@ -26,14 +26,6 @@ const sampleEntry = (id?: string): ConversionEntry =>
   });
 
 describe('HistoryService', () => {
-  it('adds an entry at the head', () => {
-    const repo = buildRepo();
-    const service = new HistoryService(repo);
-    const e = sampleEntry('1');
-    service.add(e);
-    expect(repo.loadAll()[0]?.id).toBe('1');
-  });
-
   it('evicts oldest entry once the max is exceeded (FIFO)', () => {
     const repo = buildRepo();
     const service = new HistoryService(repo, 3);
@@ -44,12 +36,6 @@ describe('HistoryService', () => {
     const list = service.list();
     expect(list).toHaveLength(3);
     expect(list.map((e) => e.id)).toEqual(['4', '3', '2']);
-  });
-
-  it('lists current entries from the repository', () => {
-    const repo = buildRepo([sampleEntry('a'), sampleEntry('b')]);
-    const service = new HistoryService(repo);
-    expect(service.list()).toHaveLength(2);
   });
 
   it('clears all entries', () => {

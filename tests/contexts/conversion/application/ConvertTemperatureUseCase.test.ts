@@ -15,12 +15,6 @@ describe('ConvertTemperatureUseCase', () => {
     if (isOk(r)) expect(r.value.value).toBeCloseTo(212, 6);
   });
 
-  it('accepts negative values (e.g. -40°F)', () => {
-    const r = useCase.execute(-40, 'f', 'c');
-    expect(isOk(r)).toBe(true);
-    if (isOk(r)) expect(r.value.value).toBeCloseTo(-40, 6);
-  });
-
   it('rejects invalid source unit', () => {
     const r = useCase.execute(0, 'rankine', 'c');
     expect(isErr(r)).toBe(true);

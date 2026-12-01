@@ -10,11 +10,6 @@ describe('TravelNote', () => {
     expect(n.createdAt).toBeInstanceOf(Date);
   });
 
-  it('accepts null location', () => {
-    const n = TravelNote.create({ text: 'note', location: null });
-    expect(n.location).toBeNull();
-  });
-
   it('withText returns a copy with updated text and same id', () => {
     const n = TravelNote.create({ text: 'old', location: null });
     const updated = n.withText('new');

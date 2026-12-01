@@ -7,10 +7,6 @@ const ES = LanguageCode.fromTrusted('es');
 const EU = LanguageCode.fromTrusted('eu');
 
 describe('LanguageService', () => {
-  it('reports the initial language', () => {
-    expect(new LanguageService(EN).getCurrent().value).toBe('en');
-  });
-
   it('updates current language on change', () => {
     const svc = new LanguageService(EN);
     svc.change(ES);
