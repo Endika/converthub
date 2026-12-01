@@ -5,11 +5,12 @@
 set -euo pipefail
 base="$1"
 # A deleted test counts too: removing it can leave its source with surviving mutants.
-git diff --name-only --diff-filter=AMRD "$base"...HEAD -- src |
+# A moved test does not: relocating it changes nothing about what it kills.
+git diff --name-only --find-renames --diff-filter=AMD "$base"...HEAD -- src tests |
   while read -r f; do
     case "$f" in
-      */__tests__/*.test.ts)
-        src="${f/\/__tests__\//\/}"
+      tests/*.test.ts)
+        src="src/${f#tests/}"
         src="${src%.test.ts}.ts"
         [ -f "$src" ] && echo "$src"
         ;;
@@ -17,5 +18,5 @@ git diff --name-only --diff-filter=AMRD "$base"...HEAD -- src |
     esac
   done |
   grep -E '^src/.*\.ts$' |
-  grep -vE '\.d\.ts$|/__tests__/|^src/main\.ts$|^src/apps/web/(ui|di)/|/translations/[a-z]{2}\.ts$|/catalogs/' |
+  grep -vE '\.d\.ts$|^src/main\.ts$|^src/apps/web/(ui|di)/|/translations/[a-z]{2}\.ts$|/catalogs/' |
   sort -u | paste -sd, -
