@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.6](https://github.com/Endika/converthub/compare/v1.11.5...v1.11.6) (2026-12-01)
+
+
+### Bug Fixes
+
+* scope the @babel/core override to workbox-build ([a0ac9bb](https://github.com/Endika/converthub/commit/a0ac9bb6195305f310404ff943db8a013ee65cfc))
+
 ## [1.11.5](https://github.com/Endika/converthub/compare/v1.11.4...v1.11.5) (2026-12-01)
 
 
