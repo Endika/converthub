@@ -4,6 +4,7 @@ import {
   type FavoriteType,
 } from '../../domain/model/Favorite';
 import type { FavoritesRepositoryPort } from '../../domain/ports/out/FavoritesRepositoryPort';
+import { isRecord } from '../../../../shared-infrastructure/storage/isRecord';
 import {
   JsonListStore,
   type JsonListCodec,
@@ -25,10 +26,11 @@ const isFavoriteType = (raw: string): raw is FavoriteType =>
   (FAVORITE_TYPES as readonly string[]).includes(raw);
 
 const isPersistedFavorite = (data: unknown): data is PersistedFavorite => {
-  if (typeof data !== 'object' || data === null) return false;
+  if (!isRecord(data)) return false;
   const f = data as Partial<PersistedFavorite>;
   return (
     typeof f.id === 'string' &&
+    // Stryker disable next-line ConditionalExpression: the includes() below rejects non-strings too
     typeof f.type === 'string' &&
     isFavoriteType(f.type) &&
     typeof f.fromUnit === 'string' &&

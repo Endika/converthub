@@ -2,23 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { isErr, isOk } from '../../../../../src/shared-kernel/domain/Result';
 import { ExchangeRateFetchError } from '../../../../../src/contexts/exchange-rate/domain/errors/ExchangeRateFetchError';
 import {
-  asObject,
   fetchRates,
   isFiniteNumber,
   parseRatesField,
 } from '../../../../../src/contexts/exchange-rate/infrastructure/out/ratesHttp';
 import { buildResponse } from '../../../../helpers/httpResponse';
-
-describe('asObject', () => {
-  it('returns objects and arrays as they are, and null for anything else', () => {
-    const o = { a: 1 };
-    expect(asObject(o)).toBe(o);
-    expect(asObject([])).not.toBeNull();
-    expect(asObject(null)).toBeNull();
-    expect(asObject('s')).toBeNull();
-    expect(asObject(undefined)).toBeNull();
-  });
-});
 
 describe('isFiniteNumber', () => {
   it('accepts only finite numbers', () => {

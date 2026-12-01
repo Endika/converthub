@@ -4,6 +4,7 @@ import {
   type ConversionType,
 } from '../../domain/model/ConversionEntry';
 import type { HistoryRepositoryPort } from '../../domain/ports/out/HistoryRepositoryPort';
+import { isRecord } from '../../../../shared-infrastructure/storage/isRecord';
 import {
   JsonListStore,
   type JsonListCodec,
@@ -25,10 +26,11 @@ const isConversionType = (raw: string): raw is ConversionType =>
   (CONVERSION_TYPES as readonly string[]).includes(raw);
 
 const isPersistedEntry = (data: unknown): data is PersistedEntry => {
-  if (typeof data !== 'object' || data === null) return false;
+  if (!isRecord(data)) return false;
   const e = data as Partial<PersistedEntry>;
   return (
     typeof e.id === 'string' &&
+    // Stryker disable next-line ConditionalExpression: the includes() below rejects non-strings too
     typeof e.type === 'string' &&
     isConversionType(e.type) &&
     typeof e.fromValue === 'string' &&

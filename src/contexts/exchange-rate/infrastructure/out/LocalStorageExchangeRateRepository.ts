@@ -1,5 +1,6 @@
 import { ExchangeRateSnapshot } from '../../domain/model/ExchangeRateSnapshot';
 import type { ExchangeRateRepositoryPort } from '../../domain/ports/out/ExchangeRateRepositoryPort';
+import { isRecord } from '../../../../shared-infrastructure/storage/isRecord';
 
 const STORAGE_KEY = 'converthub:rates';
 
@@ -10,7 +11,8 @@ interface PersistedShape {
 }
 
 const isValidShape = (data: unknown): data is PersistedShape => {
-  if (typeof data !== 'object' || data === null) return false;
+  // Stryker disable next-line ConditionalExpression: reading a field of null throws, and the caller's catch returns null just the same
+  if (!isRecord(data)) return false;
   const obj = data as Partial<PersistedShape>;
   return (
     typeof obj.base === 'string' &&

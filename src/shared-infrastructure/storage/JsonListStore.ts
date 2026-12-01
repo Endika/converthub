@@ -20,6 +20,7 @@ export class JsonListStore<Entity, Persisted> {
       // Stryker disable next-line ConditionalExpression: JSON.parse(null) yields null, which is not an array
       if (raw === null) return [];
       const parsed: unknown = JSON.parse(raw);
+      // Stryker disable next-line ConditionalExpression: a non-array has no filter(), so the catch below returns [] as well
       if (!Array.isArray(parsed)) return [];
       return parsed.filter(this.codec.isPersisted).map(this.codec.toEntity);
     } catch {

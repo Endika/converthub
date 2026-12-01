@@ -11,6 +11,7 @@ export class LocalStorageRateProviderPreference implements RateProviderPreferenc
   get(): RateProvider {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
+      // Stryker disable next-line ConditionalExpression: isRateProvider(null) is false too, so the guard only narrows the type
       if (raw !== null && isRateProvider(raw)) return raw;
     } catch {
       /* localStorage unavailable, fall through */

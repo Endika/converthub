@@ -1,19 +1,16 @@
+import { isRecord } from '../../../../shared-infrastructure/storage/isRecord';
 import { err, ok, type Result } from '../../../../shared-kernel/domain/Result';
 import { ExchangeRateFetchError } from '../../domain/errors/ExchangeRateFetchError';
 
 export type Rates = Record<string, number>;
 
-export const asObject = (value: unknown): object | null =>
-  typeof value === 'object' ? value : null;
-
 export const isFiniteNumber = (value: unknown): value is number =>
+  // Stryker disable next-line ConditionalExpression: Number.isFinite already rejects non-numbers; the typeof only narrows the type
   typeof value === 'number' && Number.isFinite(value);
 
 export const parseRatesField = (raw: unknown): Rates | null => {
-  const candidate = asObject(
-    (asObject(raw) as { rates?: unknown } | null)?.rates,
-  );
-  if (candidate === null) return null;
+  const candidate = isRecord(raw) ? raw['rates'] : undefined;
+  if (!isRecord(candidate)) return null;
   const result: Rates = {};
   for (const [code, value] of Object.entries(candidate)) {
     if (!isFiniteNumber(value)) return null;

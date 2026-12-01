@@ -1,5 +1,6 @@
 import { PinnedCurrency } from '../../domain/model/PinnedCurrency';
 import type { PinnedCurrenciesRepositoryPort } from '../../domain/ports/out/PinnedCurrenciesRepositoryPort';
+import { isRecord } from '../../../../shared-infrastructure/storage/isRecord';
 import {
   JsonListStore,
   type JsonListCodec,
@@ -14,7 +15,7 @@ interface PersistedItem {
 
 const codec: JsonListCodec<PinnedCurrency, PersistedItem> = {
   isPersisted: (data): data is PersistedItem => {
-    if (typeof data !== 'object' || data === null) return false;
+    if (!isRecord(data)) return false;
     const i = data as Partial<PersistedItem>;
     return typeof i.code === 'string' && typeof i.pinnedAt === 'number';
   },

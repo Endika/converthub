@@ -1,5 +1,6 @@
 import { TravelNote } from '../../domain/model/TravelNote';
 import type { NotesRepositoryPort } from '../../domain/ports/out/NotesRepositoryPort';
+import { isRecord } from '../../../../shared-infrastructure/storage/isRecord';
 import {
   JsonListStore,
   type JsonListCodec,
@@ -15,7 +16,7 @@ interface PersistedNote {
 }
 
 const isPersistedNote = (data: unknown): data is PersistedNote => {
-  if (typeof data !== 'object' || data === null) return false;
+  if (!isRecord(data)) return false;
   const n = data as Partial<PersistedNote>;
   return (
     typeof n.id === 'string' &&
