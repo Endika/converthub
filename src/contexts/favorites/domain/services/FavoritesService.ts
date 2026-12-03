@@ -4,7 +4,7 @@ import { FavoritesFullError } from '../errors/FavoritesFullError';
 import type { Favorite } from '../model/Favorite';
 import type { FavoritesRepositoryPort } from '../ports/out/FavoritesRepositoryPort';
 
-export const MAX_FAVORITES = 10;
+const MAX_FAVORITES = 10;
 
 export class FavoritesService {
   constructor(

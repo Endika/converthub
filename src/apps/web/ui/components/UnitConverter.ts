@@ -8,7 +8,7 @@ import type { TranslationKey } from '../../../../contexts/language/domain/transl
 import { isOk, type Result } from '../../../../shared-kernel/domain/Result';
 import { formatAmount } from '../format';
 
-export interface UnitConversionOutput {
+interface UnitConversionOutput {
   readonly value: number;
   readonly unit: string;
 }

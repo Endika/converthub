@@ -3,7 +3,7 @@ import type { TranslationKey } from '../../../../contexts/language/domain/transl
 
 export type SidePanelKey = 'history' | 'favorites' | 'notes' | 'settings';
 
-export interface SidePanelTab {
+interface SidePanelTab {
   readonly key: SidePanelKey;
   readonly labelKey: TranslationKey;
 }

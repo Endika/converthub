@@ -1,7 +1,7 @@
 import type { ConversionEntry } from '../model/ConversionEntry';
 import type { HistoryRepositoryPort } from '../ports/out/HistoryRepositoryPort';
 
-export const MAX_HISTORY = 20;
+const MAX_HISTORY = 20;
 
 export class HistoryService {
   constructor(
