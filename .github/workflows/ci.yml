@@ -18,3 +18,4 @@ jobs:
     uses: Endika/.github/.github/workflows/web-ci.yml@v1
     with:
       mutation-timeout: 75
+      test-script: test:coverage
