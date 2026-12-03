@@ -10,7 +10,7 @@ import { NotesFullError } from '../errors/NotesFullError';
 import type { TravelNote } from '../model/TravelNote';
 import type { NotesRepositoryPort } from '../ports/out/NotesRepositoryPort';
 
-export const MAX_NOTES = 50;
+const MAX_NOTES = 50;
 
 export class NotesService {
   constructor(

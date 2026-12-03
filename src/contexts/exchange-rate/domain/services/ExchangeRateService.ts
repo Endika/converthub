@@ -2,7 +2,7 @@ import { err, ok, type Result } from '../../../../shared-kernel/domain/Result';
 import { RateNotFoundError } from '../errors/RateNotFoundError';
 import type { ExchangeRateRepositoryPort } from '../ports/out/ExchangeRateRepositoryPort';
 
-export const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 export class ExchangeRateService {
   constructor(

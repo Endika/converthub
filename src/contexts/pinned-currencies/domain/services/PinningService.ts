@@ -4,7 +4,7 @@ import { PinnedCurrenciesFullError } from '../errors/PinnedCurrenciesFullError';
 import { PinnedCurrency } from '../model/PinnedCurrency';
 import type { PinnedCurrenciesRepositoryPort } from '../ports/out/PinnedCurrenciesRepositoryPort';
 
-export const MAX_PINNED_CURRENCIES = 5;
+const MAX_PINNED_CURRENCIES = 5;
 
 export class PinningService {
   constructor(
