@@ -19,3 +19,11 @@ jobs:
     with:
       mutation-timeout: 75
       test-script: test:coverage
+      mutation-include: |
+        ^src/.*\.ts$
+      mutation-exclude: |
+        ^src/main\.ts$
+        ^src/apps/web/(ui|di)/
+        /translations/[a-z]{2}\.ts$
+        /catalogs/
+        ^src/shared-infrastructure/logging/
