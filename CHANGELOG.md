@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.7](https://github.com/Endika/converthub/compare/v1.11.6...v1.11.7) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** bump ws to clear its memory exhaustion advisory ([2338e9b](https://github.com/Endika/converthub/commit/2338e9b18bca60d4f3c46f33282dfeba0c98997a))
+
 ## [1.11.6](https://github.com/Endika/converthub/compare/v1.11.5...v1.11.6) (2026-12-01)
 
 
