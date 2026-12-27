@@ -191,7 +191,7 @@ describe('MoneyConverter', () => {
 
     it('falls back to the bare code when Intl.DisplayNames is unavailable', () => {
       const original = Intl.DisplayNames;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: reaches into a private member
       (Intl as any).DisplayNames = function () {
         throw new Error('not supported');
       };
@@ -204,7 +204,7 @@ describe('MoneyConverter', () => {
         ).find((o) => o.value === 'USD');
         expect(usd?.textContent).toBe('USD');
       } finally {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // biome-ignore lint/suspicious/noExplicitAny: reaches into a private member
         (Intl as any).DisplayNames = original;
       }
     });

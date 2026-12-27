@@ -7,7 +7,9 @@ import type { RateProviderPreferencePort } from '../../domain/ports/out/RateProv
 
 const STORAGE_KEY = 'converthub.rateProvider';
 
-export class LocalStorageRateProviderPreference implements RateProviderPreferencePort {
+export class LocalStorageRateProviderPreference
+  implements RateProviderPreferencePort
+{
   get(): RateProvider {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);

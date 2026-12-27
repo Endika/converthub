@@ -42,9 +42,9 @@ There is no ConvertHub server. Your favorites, history and notes live in your ow
 
 Open-source, MIT licensed. PRs welcome.
 
-**Stack** — TypeScript (strict), vanilla DOM with no framework runtime, Vite, Vitest, Playwright, ESLint + Prettier, release-please for automatic versioning from Conventional Commits.
+**Stack** — TypeScript (strict), vanilla DOM with no framework runtime, Vite, Vitest, Playwright, Biome, release-please for automatic versioning from Conventional Commits.
 
-**Architecture** — Hexagonal (Ports & Adapters) with bounded contexts under `src/contexts/` and a thin DI container at `src/apps/web/di/`. The dependency rule (`domain ← application ← infrastructure`) is enforced via `no-restricted-imports`.
+**Architecture** — Hexagonal (Ports & Adapters) with bounded contexts under `src/contexts/` and a thin DI container at `src/apps/web/di/`. The dependency rule (`domain ← application ← infrastructure`) is enforced via `noRestrictedImports`.
 
 **Local dev**
 
