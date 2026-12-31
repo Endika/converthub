@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.8](https://github.com/Endika/converthub/compare/v1.11.7...v1.11.8) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump dev dependencies to clear security advisories ([760dc02](https://github.com/Endika/converthub/commit/760dc02ab8deee7750ff50b4d261c4113a04088e))
+
 ## [1.11.7](https://github.com/Endika/converthub/compare/v1.11.6...v1.11.7) (2026-12-24)
 
 
